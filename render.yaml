@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: canvas-ed-mcp
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python canvas_ed_mcp.py
+    envVars:
+      - key: MCP_TRANSPORT
+        value: streamable-http
+      - key: CANVAS_API_TOKEN
+        sync: false
+      - key: ED_API_TOKEN
+        sync: false
