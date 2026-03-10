@@ -16,6 +16,7 @@ from typing import Optional, List, Dict, Any
 import httpx
 from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, Field, ConfigDict
+from starlette.responses import JSONResponse
 
 # ============================================================================
 # Configuration
@@ -50,9 +51,11 @@ mcp = FastMCP(
 
 # Health check endpoint for Render deploy verification
 @mcp.custom_route("/", methods=["GET"])
+async def root_health(request):
+    return JSONResponse({"status": "ok"})
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health_check(request):
-    from starlette.responses import JSONResponse
     return JSONResponse({"status": "ok"})
 
 
@@ -989,4 +992,9 @@ async def ed_search_threads(params: EdSearchThreadsInput) -> str:
 
 if __name__ == "__main__":
     transport = os.getenv("MCP_TRANSPORT", "stdio")
-    mcp.run(transport=transport)
+    if transport == "streamable-http":
+        import uvicorn
+        app = mcp.streamable_http_app()
+        uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
+    else:
+        mcp.run()
