@@ -47,6 +47,15 @@ mcp = FastMCP(
     json_response=True,
 )
 
+
+# Health check endpoint for Render deploy verification
+@mcp.custom_route("/", methods=["GET"])
+@mcp.custom_route("/health", methods=["GET"])
+async def health_check(request):
+    from starlette.responses import JSONResponse
+    return JSONResponse({"status": "ok"})
+
+
 # ============================================================================
 # Enums and Models
 # ============================================================================
